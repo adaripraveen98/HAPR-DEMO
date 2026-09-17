@@ -1,0 +1,272 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * HAPR — Hybrid APR System design system.
+ * Editorial / research-paper aesthetic: warm cream page,
+ * deep ink foreground, rust accent, serif display + mono technical labels.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ink: var(--ink);
+  --color-rust: var(--rust);
+  --color-moss: var(--moss);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-outline-variant: var(--outline-variant);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary: var(--on-primary);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary-fixed-dim: var(--secondary-fixed-dim);
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-body-md: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-code-sm: "JetBrains Mono", ui-monospace, monospace;
+  --font-headline-md: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-label-caps: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --text-body-md: 1rem;
+  --text-code-sm: 0.75rem;
+  --text-headline-md: 1.5rem;
+  --text-headline-lg: 2rem;
+  --text-label-caps: 0.6875rem;
+  --spacing-margin: 1.5rem;
+  --spacing-container-max: 90rem;
+}
+
+:root {
+  --radius: 0.375rem;
+
+  --paper: oklch(0.972 0.012 85);
+  --ink: oklch(0.18 0.02 260);
+  --rust: oklch(0.58 0.16 40);
+  --moss: oklch(0.52 0.09 145);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: oklch(0.985 0.008 85);
+  --card-foreground: var(--ink);
+  --popover: oklch(0.985 0.008 85);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: oklch(0.93 0.012 85);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.94 0.01 85);
+  --muted-foreground: oklch(0.45 0.02 260);
+  --accent: var(--rust);
+  --accent-foreground: var(--paper);
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: var(--paper);
+  --border: oklch(0.86 0.015 85);
+  --input: oklch(0.88 0.015 85);
+  --ring: var(--rust);
+  --chart-1: oklch(0.58 0.16 40);
+  --chart-2: oklch(0.52 0.09 145);
+  --chart-3: oklch(0.45 0.08 240);
+  --chart-4: oklch(0.7 0.14 75);
+  --chart-5: oklch(0.4 0.05 260);
+  --sidebar: oklch(0.955 0.012 85);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--rust);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: oklch(0.92 0.012 85);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: oklch(0.86 0.015 85);
+  --sidebar-ring: var(--rust);
+}
+
+/* The dashboard was imported from the Stitch design as a second frontend.
+ * Keep its palette scoped so it can coexist with the research/documentation pages. */
+.dashboard-ui {
+  --background: #000000;
+  --foreground: #e5e2e1;
+  --panel: #0f172a;
+  --panel-border: rgba(148, 163, 184, 0.18);
+  --primary-foreground: #06201d;
+  --surface: #131313;
+  --on-surface: #e5e2e1;
+  --on-surface-variant: #aaa6a5;
+  --surface-container: #202020;
+  --surface-container-low: #1a1a1a;
+  --surface-container-high: #2a2a2a;
+  --surface-container-highest: #333333;
+  --outline-variant: #2d2d2d;
+  --primary: #ff7a00;
+  --primary-container: #5c2d00;
+  --on-primary: #15110d;
+  --on-primary-container: #ffd9b8;
+  --secondary-fixed-dim: #00dbe9;
+  --border: #2d2d2d;
+  --card: #1a1a1a;
+  --card-foreground: #e5e2e1;
+  --muted-foreground: #aaa6a5;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #e5e2e1;
+  --muted: #202020;
+  --accent: #ff7a00;
+  --accent-foreground: #ffffff;
+  color: var(--on-surface);
+}
+
+.dashboard-ui .pulse-amber { animation: pulse-amber 2s infinite; }
+.dashboard-ui .glow-amber { box-shadow: 0 0 15px rgb(255 122 0 / 30%); }
+
+@keyframes pulse-amber {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 122 0 / 40%); }
+  70% { box-shadow: 0 0 0 6px rgb(255 122 0 / 0%); }
+}
+
+.dark {
+  --paper: oklch(0.16 0.015 260);
+  --ink: oklch(0.95 0.01 85);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: oklch(0.2 0.02 260);
+  --card-foreground: var(--ink);
+  --popover: oklch(0.2 0.02 260);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: oklch(0.25 0.02 260);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.24 0.02 260);
+  --muted-foreground: oklch(0.7 0.02 85);
+  --accent: oklch(0.68 0.17 40);
+  --accent-foreground: var(--paper);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.68 0.17 40);
+  --sidebar: oklch(0.2 0.02 260);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: oklch(0.68 0.17 40);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: oklch(0.25 0.02 260);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.68 0.17 40);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    background-image:
+      radial-gradient(oklch(0 0 0 / 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  code, kbd, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility ruled {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+@utility glass-nav {
+  background: rgba(13, 13, 13, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@utility glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }

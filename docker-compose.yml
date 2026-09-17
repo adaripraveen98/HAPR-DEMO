@@ -1,0 +1,110 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hapr
+      POSTGRES_USER: hapr
+      POSTGRES_PASSWORD: hapr
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hapr -d hapr"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:latest
+    command: ["serve"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  engine:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.engine
+    environment:
+      ENGINE_MODE: java
+      HAPR_CLI_JAR: /opt/hapr/hapr-cli.jar
+      JAVA_BIN: java
+      HAPR_MVN: mvn
+      ENGINE_SANDBOX: LOCAL
+      STORAGE_DIR: /app/storage
+      FIX_API_BASE_FOR_ENGINE: http://api:8080
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: hapr-repair-model
+      DATABASE_URL: postgresql+psycopg://hapr:hapr@postgres:5432/hapr
+      JWT_SECRET: "dev-only-hapr-compose-secret-change-me-32b"
+      JWT_ISSUER: hapr
+      HAPR_ENV: dev
+      ALLOW_INSECURE_JWT: "true"
+    volumes:
+      - ./backend/storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - ./backend/.env
+    command: ["sh", "-c", "export PYTHONPATH=/app; alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8080"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://hapr:hapr@postgres:5432/hapr
+      JWT_SECRET: "dev-only-hapr-compose-secret-change-me-32b"
+      JWT_ISSUER: hapr
+      HAPR_ENV: dev
+      ALLOW_INSECURE_JWT: "true"
+      ACCESS_TOKEN_MINUTES: "60"
+      ADMIN_EMAIL: admin@local.hapr
+      ADMIN_PASSWORD: admin1234
+      ENGINE_MODE: java
+      ENGINE_BASE_URL: http://engine:8081
+      ENGINE_TIMEOUT_SECONDS: "3600"
+      ALLOW_ENGINE_STUB_FALLBACK: "false"
+      # Jar is on the engine service; API uses HTTP /api/v1/engine/run
+      HAPR_CLI_JAR: /opt/hapr/missing-on-api.jar
+      FIX_API_BASE_FOR_ENGINE: http://api:8080
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: hapr-repair-model
+      # Tier 1: Groq is the active hosted provider; compose also receives the backend .env file.
+      ACTIVE_LLM_PROVIDER: ${ACTIVE_LLM_PROVIDER:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      GROQ_ACTIVE_MODEL: ${GROQ_ACTIVE_MODEL:-standard}
+      CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+      CEREBRAS_BASE_URL: ${CEREBRAS_BASE_URL:-https://api.cerebras.ai/v1}
+      CEREBRAS_MODEL: ${CEREBRAS_MODEL:-gemma-4-31b}
+      CEREBRAS_MAX_RETRIES: ${CEREBRAS_MAX_RETRIES:-4}
+      CEREBRAS_VIRTUAL_COST_PER_CALL: ${CEREBRAS_VIRTUAL_COST_PER_CALL:-0.05}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      ENABLE_OPENAI_FALLBACK: ${ENABLE_OPENAI_FALLBACK:-false}
+      DEFAULT_MAX_COST_USD: ${DEFAULT_MAX_COST_USD:-2.5}
+      STORAGE_DIR: /app/storage
+      LOCALIZATION_MODE: gzoltar
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./backend/storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      engine:
+        condition: service_started
+      ollama:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  ollama_data:

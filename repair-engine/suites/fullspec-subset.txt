@@ -1,0 +1,22 @@
+# Full-spec validation subset (pop=40, gens=10).
+# Project-diverse sample of medium.txt: Cli-5 control + prior failures.
+# Format: project,bugId
+# 10 bugs × 2 models ≈ overnight-scale wall time at 4× search budget.
+
+# Commons CLI — control + failures
+Cli,5
+Cli,8
+Cli,25
+
+# JFreeChart
+Chart,1
+Chart,11
+
+# Commons Lang
+Lang,1
+Lang,33
+Lang,55
+
+# Joda-Time
+Time,4
+Time,16

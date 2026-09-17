@@ -1,0 +1,42 @@
+# Medium Defects4J suite for HAPR batch / compare-models runs.
+# Format: project,bugId
+# Verified smoke + common APR subjects (keep small enough for overnight Docker runs).
+
+# Commons CLI
+Cli,5
+Cli,8
+Cli,11
+Cli,25
+Cli,28
+
+# JFreeChart
+Chart,1
+Chart,3
+Chart,5
+Chart,7
+Chart,9
+Chart,11
+Chart,13
+
+# Commons Lang
+Lang,1
+Lang,6
+Lang,7
+Lang,10
+Lang,16
+Lang,21
+Lang,24
+Lang,26
+Lang,33
+Lang,39
+Lang,43
+Lang,51
+Lang,55
+Lang,57
+
+# Joda-Time (lighter than Math/Closure)
+Time,4
+Time,7
+Time,11
+Time,14
+Time,16

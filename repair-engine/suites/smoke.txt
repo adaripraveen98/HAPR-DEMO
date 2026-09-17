@@ -1,0 +1,3 @@
+# Smoke Defects4J suite — CI canary / quick overnight dry-run.
+# Format: project,bugId
+Cli,5

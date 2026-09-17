@@ -1,0 +1,7 @@
+# Enriched-prompt LLM trace: original 3 + prior content-fail bugs.
+# Format: project,bugId
+Cli,5
+Cli,8
+Chart,1
+Lang,1
+Cli,25

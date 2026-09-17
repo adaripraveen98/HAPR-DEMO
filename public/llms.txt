@@ -1,0 +1,19 @@
+# HAPR — Hybrid LLM + Genetic APR Engine
+
+> Academic research project on Automated Program Repair. HAPR combines
+> a genetic algorithm with a tiered LLM mutation strategy and an adaptive
+> controller to raise Defects4J fix rates while cutting API cost.
+
+HAPR is a hybrid Automated Program Repair (APR) system that dynamically
+orchestrates classical genetic mutation operators with tiered LLMs
+(local CodeLlama → GPT-4o-mini → GPT-4o). An adaptive controller
+shifts LLM probability based on fitness plateau detection.
+
+## Pages
+- [Overview](/): Landing page with problem statement, key innovations, architecture summary, and metrics.
+- [Documentation](/docs): Full PRD — vision, personas, functional and non-functional requirements, architecture, REST API spec, data model, roadmap, KPIs, references.
+- [Repair demo](/demo): Interactive UI-only demo of the repair dashboard with three example Defects4J bugs.
+
+## Optional
+- Reference: Krafczyk & Schmid, SANER 2026 — Integrating a Large Language Model into Search-based Automated Program Repair.
+- Benchmark: Defects4J 2.0.

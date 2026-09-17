@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: hapr
+          POSTGRES_USER: hapr
+          POSTGRES_PASSWORD: hapr
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hapr -d hapr"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql+psycopg://hapr:hapr@127.0.0.1:5432/hapr
+      ENGINE_MODE: stub
+      ALLOW_ENGINE_STUB_FALLBACK: "true"
+      JWT_SECRET: ci-test-secret-must-be-at-least-32-chars
+      ALLOW_INSECURE_JWT: "true"
+      HAPR_ENV: dev
+      JWT_ISSUER: hapr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Pytest
+        run: pytest -q
+
+  java:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: repair-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Unit tests
+        run: mvn -q -pl hapr-ast,hapr-fitness,hapr-ga -am test
+      - name: Package CLI
+        run: mvn -q -pl hapr-cli -am package -DskipTests
+      - name: Classical toy smoke (GZoltar + Jupiter)
+        run: |
+          java -jar hapr-cli/target/hapr-cli-0.1.0-SNAPSHOT.jar \
+            --project toy-buggy-project \
+            --work work-ci-smoke \
+            --population 10 \
+            --generations 5 \
+            --seed 1 \
+            --llm-probability 0 \
+            --localization gzoltar \
+            --json-out work-ci-smoke/report.json
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path("work-ci-smoke/report.json").read_text())
+          ok = bool(data.get("success") or data.get("plausible"))
+          print(json.dumps({k: data.get(k) for k in ("success", "plausible", "final_summary")}, indent=2))
+          sys.exit(0 if ok else "smoke failed: expected plausible repair on toy-buggy-project")
+          PY

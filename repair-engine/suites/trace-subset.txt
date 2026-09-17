@@ -1,0 +1,6 @@
+# Targeted LLM-proposal diagnostic (not a fullsuite).
+# Cli-5 = known classical win; Cli-8 + Chart-1 = prior failures.
+# Format: project,bugId
+Cli,5
+Cli,8
+Chart,1

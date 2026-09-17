@@ -1,0 +1,31 @@
+# Defects4J framework image for HAPR Step 6.
+# Build: docker build -t hapr-defects4j:latest -f docker/Dockerfile.defects4j .
+FROM eclipse-temurin:11-jdk
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      git curl unzip build-essential subversion perl cpanminus \
+      libdbi-perl libdbd-csv-perl libtext-csv-perl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Defects4J Perl dependencies (init.sh also needs these at runtime)
+RUN cpanm --notest \
+      DBI \
+      DBD::CSV \
+      Text::CSV \
+      String::Interpolate \
+      JSON \
+      URI \
+      Parallel::ForkManager
+
+WORKDIR /opt
+RUN git clone --depth 1 https://github.com/rjust/defects4j.git \
+    && cd defects4j \
+    && cpanm --notest --installdeps . || true \
+    && ./init.sh
+
+ENV PATH="/opt/defects4j/framework/bin:${PATH}"
+ENV DEFECTS4J_HOME=/opt/defects4j
+
+WORKDIR /workspace
+ENTRYPOINT []
+CMD ["defects4j"]

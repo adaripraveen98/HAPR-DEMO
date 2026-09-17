@@ -1,0 +1,70 @@
+# Defects4J suite runner (smoke canary or overnight medium).
+# Medium needs a beefy host / self-hosted runner and a pre-built hapr-defects4j image.
+name: D4J suite
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite name (smoke | medium)"
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - medium
+      build_image:
+        description: "Build hapr-defects4j Docker image if missing"
+        required: true
+        default: true
+        type: boolean
+      population:
+        description: "GA population"
+        required: true
+        default: "20"
+      generations:
+        description: "GA generations"
+        required: true
+        default: "5"
+  schedule:
+    # Weekly smoke canary (UTC Sunday 03:00) — not full medium
+    - cron: "0 3 * * 0"
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    defaults:
+      run:
+        working-directory: repair-engine
+    env:
+      SUITE: ${{ github.event.inputs.suite || 'smoke' }}
+      BUILD_IMAGE: ${{ github.event.inputs.build_image == 'false' && '0' || '1' }}
+      POPULATION: ${{ github.event.inputs.population || '20' }}
+      GENERATIONS: ${{ github.event.inputs.generations || '5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Guard medium on GitHub-hosted
+        if: env.SUITE == 'medium'
+        run: |
+          echo "::warning::medium suite is overnight-scale; prefer a self-hosted/beefy runner."
+          echo "Proceeding with workflow_dispatch medium on this runner (up to 6h)."
+      - name: Package defects4j CLI
+        run: mvn -q -pl hapr-defects4j -am package -DskipTests
+      - name: Run suite
+        run: |
+          chmod +x scripts/run-d4j-suite.sh
+          ./scripts/run-d4j-suite.sh "$PWD/d4j-suite-work"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: d4j-${{ env.SUITE }}-results
+          path: |
+            repair-engine/d4j-suite-work/${{ env.SUITE }}-results.json
+          if-no-files-found: warn

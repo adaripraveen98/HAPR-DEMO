@@ -1,0 +1,6 @@
+{
+  "name": "HAPR Hero",
+  "description": "Interactive HAPR program repair platform featuring hero demonstration and authentication console matching futuristic cyborg pilot design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

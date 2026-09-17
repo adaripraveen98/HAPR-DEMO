@@ -1,0 +1,7 @@
+# Maven sandbox image for HAPR Step 5 (--sandbox DOCKER).
+# One ephemeral container per compile/test via DockerSandbox.
+FROM maven:3.9.9-eclipse-temurin-17
+
+# Keep image lean; workdir is bind-mounted at runtime.
+WORKDIR /workspace
+CMD ["mvn", "-version"]

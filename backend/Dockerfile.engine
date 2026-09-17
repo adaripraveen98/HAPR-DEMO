@@ -1,0 +1,31 @@
+# Build the shade JAR, then run a Temurin+Maven runtime with a thin FastAPI wrapper.
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+WORKDIR /src
+COPY repair-engine /src
+RUN mvn -q -DskipTests -pl hapr-cli -am package \
+    && cp hapr-cli/target/hapr-cli-*-SNAPSHOT.jar /tmp/hapr-cli.jar
+
+FROM maven:3.9.9-eclipse-temurin-17
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HAPR_CLI_JAR=/opt/hapr/hapr-cli.jar \
+    ENGINE_MODE=java \
+    STORAGE_DIR=/app/storage \
+    HAPR_MVN=/usr/bin/mvn
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-pip python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY backend/requirements.txt /app/requirements.txt
+RUN pip3 install --no-cache-dir --break-system-packages -r /app/requirements.txt \
+    || pip3 install --no-cache-dir -r /app/requirements.txt
+
+COPY backend /app
+COPY --from=build /tmp/hapr-cli.jar /opt/hapr/hapr-cli.jar
+
+RUN mkdir -p /app/storage /opt/hapr
+
+EXPOSE 8081
+CMD ["python3", "-m", "uvicorn", "app.engine_service:app", "--host", "0.0.0.0", "--port", "8081"]

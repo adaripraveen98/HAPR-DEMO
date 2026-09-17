@@ -1,0 +1,72 @@
+package com.hapr.gzoltar;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+
+/**
+ * JUnit Jupiter extension that drives the <em>agent</em> GZoltar Collector per test via {@code
+ * java.lang.UnknownError.$gzoltarAccess}.
+ */
+public final class GzoltarJupiterExtension implements BeforeEachCallback, AfterEachCallback {
+  private static final String SEP = "#";
+  private static final String ACCESS_FIELD = "$gzoltarAccess";
+
+  private long startTime;
+  private String stackTrace = "";
+
+  @Override
+  public void beforeEach(ExtensionContext context) {
+    startTime = System.nanoTime();
+    stackTrace = "";
+  }
+
+  @Override
+  public void afterEach(ExtensionContext context) {
+    boolean failed = context.getExecutionException().isPresent();
+    if (failed) {
+      Throwable t = context.getExecutionException().get();
+      StringWriter sw = new StringWriter();
+      t.printStackTrace(new PrintWriter(sw));
+      stackTrace = sw.toString();
+    }
+    try {
+      Object collector = agentCollector();
+      ClassLoader cl = collector.getClass().getClassLoader();
+      String outcomeName =
+          collector.getClass().getName().replace(".runtime.Collector", ".model.TransactionOutcome");
+      Class<?> outcomeClass = Class.forName(outcomeName, true, cl);
+      @SuppressWarnings({"unchecked", "rawtypes"})
+      Object outcome = Enum.valueOf((Class<? extends Enum>) outcomeClass, failed ? "FAIL" : "PASS");
+      Method end =
+          collector
+              .getClass()
+              .getMethod(
+                  "endTransaction", String.class, outcomeClass, long.class, String.class);
+      end.invoke(collector, testName(context), outcome, System.nanoTime() - startTime, stackTrace);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException("GZoltar endTransaction failed: " + e.getMessage(), e);
+    }
+  }
+
+  private static Object agentCollector() throws ReflectiveOperationException {
+    Field field = Class.forName("java.lang.UnknownError").getField(ACCESS_FIELD);
+    Object collector = field.get(null);
+    if (collector == null) {
+      throw new IllegalStateException(
+          "GZoltar javaagent not active (java.lang.UnknownError.$gzoltarAccess is null)");
+    }
+    return collector;
+  }
+
+  static String testName(ExtensionContext context) {
+    String className = context.getTestClass().map(Class::getName).orElse("Unknown");
+    String method =
+        context.getTestMethod().map(m -> m.getName()).orElse(context.getDisplayName());
+    return className + SEP + method;
+  }
+}
